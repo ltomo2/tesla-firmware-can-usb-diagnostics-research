@@ -31,6 +31,12 @@ ODIN WebSocket handler
 
 The bytecode names `count_authenticated_reference`, `check_token`, `validate_and_decode_message`, `SecethPingSingleton.periodic_ping` and `SecethPingSingleton.run_ping`. The non-Tegra helper reference is `/sbin/seceth`; the image's ODIN AppArmor abstraction also permits execution of that helper. These facts establish an **installed static requester path**, not that an off-host client can reach it or cause a successful unlock. The active server binding, actual route registration and reachable transport were not independently observed. The validator contains fuse-state-dependent paths; this is not evidence that all devices enforce identical checks or that a suitable token can be obtained.
 
+## Separately captured Toolbox client
+
+An independently retained, historical Tesla Toolbox web asset contains a client-side action labelled `KEEP_THE_HOPE_ALIVE`. Its middleware uses a configured local ODIN WebSocket endpoint, selects a token payload from client state and sends that payload when the connection opens. Local-connection and firmware-update UI branches can dispatch the same action. The examined state is named `tegraUnlock`; it is not evidence that this branch is used on the Intel MCU2 image above. See the [Toolbox client evidence and source provenance](../evidence/toolbox-client/README.md) for the retained asset and its digest.
+
+This is a static potential **WebSocket client**, not an observed session. The retained client and firmware server come from different acquisition contexts and have not been shown to form a version-matched live pair. The code does not show that a CAN message initiates the action, that Loki uses it, that a valid token was available, or that an unlock occurred. The vehicle-side helper and policy checks remain separate from the client's request.
+
 ## Host firewall and gateway notification
 
 The daemon receives requests through a local Unix socket. The inspected `sbin/seceth` source includes separate host firewall states and sends a state notification toward the gateway when requesting a lock-state change. On the fused-device unlock branch it evaluates conditions before changing its state; the implementation also contains a timed grace period. `sbin/firewall` installs the corresponding input-chain rules.
@@ -48,6 +54,12 @@ The script consults that GUI value within one branch **while evaluating an alrea
 In `usr/tesla/UI/lib/libQtCarVAPI.so.1.0.0`, `ModelSVehicleLink::initialize()` registers the `ModelS_DI_torque2_Message` handler through `UdpVehicleLink`. The reference binary's Ethernet gateway-message dispatch locates registered handlers. The identified handler's `processMessage` at `0x91e0f0` conditionally updates `VAPI_shiftState`; the update call is at `0x91e149` and its data-value relocation is `0x9c79d0`.
 
 The image's `usr/local/bin/car-is-parked` reads `VAPI_shiftState` through `lv`, and `sbin/seceth` consults that helper in one branch when evaluating a request. This supports a chain from a **gateway-message receiver to a vehicle-state value used in a decision**. It does not identify the physical source bus, establish CAN gateway forwarding or prove that anyone can cause a separate request. A value used as a condition and a request sent to the socket are different steps.
+
+## Cross-bus descriptor comparison
+
+The same MCU2 image's `usr/tesla/UI/lib/libQtCarCANData.so.1.0.0` (SHA-256 `40532a62d79910508a8b9c5200285423f357153f2cb034d86b1ec0cca6b3b67f`) contains distinct `PT_messages`, `CH_messages` and `ETH_messages` tables. Static inspection found a `DI_torque2` entry in each table, each with a signal named `DI_gear`. The first numeric fields in those entries are 278 for PT, 280 for CH and 4 for ETH. The ETH-side value 4 matches the registered MCU gateway-message handler above. The same image's `usr/tesla/UI/assets/diagCAN-config.json` independently lists those bus names and `DI_torque2`, but does not itself map that message to a particular bus.
+
+This strengthens the evidence that the MCU's `VAPI_shiftState` decision input corresponds to a gear-related signal with named definitions for several buses. It does **not** prove a physical CAN frame reaches that MCU handler, determine gateway routing or authentication, establish what would happen on an actual car, or show that the signal initiates the separate ODIN request. Numeric Ethernet-side and CAN-side identifiers must not be treated as interchangeable.
 
 ## Remaining questions
 
