@@ -90,6 +90,12 @@ The public Tesla [Linux source release](https://github.com/teslamotors/linux) is
 
 The reviewed [OdinMode product information](https://odinmode.com/) describes an aftermarket USB product but did not supply an authentic descriptor set or identify a receiving Tesla service. CoilShift's [public extension repository](https://github.com/ivan-prodanov/coilshift-repo) describes extension packaging and related integration; it did not establish the private engine's first privileged launch path.
 
+### Reported two-device distinction
+
+A researcher reports that OdinMode described two devices: one connects by USB and another connects at the MCU's X170 connector. According to that reported statement, the X170-connected device is needed for the vendor's claimed persistent salvage Supercharging, EAP and power-unlock features. This is a second-hand vendor claim, not an independently verified product specification or functional test; it does not establish which device provides initial access, what protocols are used, whether any feature works, or whether a particular effect persists without hardware.
+
+Tesla's [Model 3 SOP7 connector reference](https://service.tesla.com/docs/Model3/ElectricalReference/prog-187/connector/x170/) identifies X170 as an MCU connector and lists vehicle CAN connections for that configuration. Tesla's [Model X SOP13 connector index](https://service.tesla.com/docs/ModelX/ElectricalReference/prog-191/connector/index.html) also lists X170 at the MCU and gateway. Connector functions and hardware vary; these references do not establish the exact product connection or protocol on another vehicle. A connector having CAN wiring does not prove that OdinMode sends CAN messages, triggers ODIN, unlocks Ethernet or shares Loki's method.
+
 ## Reported China-market USB security fix
 
 Tesla's China [Model 3](https://www.tesla.cn/ownersmanual/model3/zh_cn/index.html) and [Model Y](https://www.tesla.cn/ownersmanual/modely/zh_cn/index.html) owner manuals are labelled software version `2026.26.300.12`. This establishes a version label in those manuals, not the contents of the corresponding release notes or deployment on every vehicle.
