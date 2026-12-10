@@ -72,6 +72,8 @@ Two image members provide an especially relevant example:
 
 These are static task definitions. They establish neither that USB insertion invokes the task nor that an attached device may request it. Named principals are metadata, not proof of how effective authentication or authorisation operates in a running vehicle. The task title or description also should not be treated as evidence that its graph performs every operation its wording might imply.
 
+The same image's Model S and Model X `opt/odin/data/*/interfaces.yaml` files list a `tcpdump_pcap` service. Its ODIN AppArmor policy in `etc/apparmor.d/abstractions/tesla/odin/odin-base` permits reads of specifically named archive files under `/mnt/usb/tcpdump/` and access to a `byte_uploaded` marker in that directory. This is a configured USB-file-access lead, not proof that the service ran, consumed a particular file, executed code, or was used by an aftermarket product. Actual mount permissions and runtime policy also matter.
+
 Tesla's public [Service Mode release notes](https://service.tesla.com/docs/Public/ServiceMode/release-notes.html) use the ODIN name in Tesla's diagnostic context. That naming does not establish a connection to the independent OdinMode product.
 
 ## Other USB content consumers
