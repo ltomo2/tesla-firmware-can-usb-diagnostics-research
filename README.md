@@ -2,7 +2,7 @@
 
 An independent research notebook about Tesla vehicle computers, CAN messages, infotainment USB handling, diagnostics, recovery and aftermarket tooling. It tracks **what a specific artifact shows**, the claims that remain hypotheses, and the evidence needed to distinguish them.
 
-Detailed notes: [claims and evidence](docs/claims-and-evidence.md) · [USB and firmware](docs/usb-and-firmware.md) · [diagnostics and updater](docs/diagnostics-and-updater.md) · [navigation and autonomy](docs/navigation-and-autonomy.md) · [research inventory](docs/research-inventory.md) · [other investigations](docs/other-investigations.md).
+Detailed notes: [claims and evidence](docs/claims-and-evidence.md) · [USB and firmware](docs/usb-and-firmware.md) · [seceth, ODIN and CAN trace](docs/seceth-can-trace.md) · [diagnostics and updater](docs/diagnostics-and-updater.md) · [navigation and autonomy](docs/navigation-and-autonomy.md) · [research inventory](docs/research-inventory.md) · [other investigations](docs/other-investigations.md).
 
 **Current status:** the relationship between VCLEFT silence, MCU recovery, diagnostic Ethernet and the aftermarket products OdinMode and CoilShift is not established. Signal names, product marketing and static firmware traces are leads, not proof of a complete operating sequence or a security vulnerability.
 

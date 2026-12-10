@@ -35,6 +35,18 @@ An Intel kernel redeployment helper was also traced performing a copy and compar
 
 ## Gateway message dispatch and CAN ingress
 
+### MCU2: ODIN requester and inputs to `seceth`
+
+In the inspected Intel MCU2 2026.26.6.1 image, the installed `/opt/odin/odin` PyInstaller archive contains `odin.core.engine.plugins.seceth`. A static bytecode trace identifies an application WebSocket handler that calls token validation before increasing its authenticated reference count. A background maintenance path invokes the local `seceth` helper on its non-Tegra branch. The image's Model S and Model X `opt/odin/data/.../interfaces.yaml` configurations list this plugin. The module SHA-256 is `3b1813dbc70b2038ae4025b3e3965fe99355dd4b8dbe29e2ed5df95601d4b41e`; the containing executable SHA-256 is `662d5c9643f323a12aeb47d5239683ebb9eed93e29cd065c9e2d200b415da3ed`.
+
+This identifies a configured static caller. It does not establish active WebSocket binding, runtime reachability, token issuance, uniform validation across fuse states, acceptance by the local daemon, gateway switch behavior, or use by Loki. The helper relays a request to the daemon; the daemon evaluates its own conditions, updates MCU firewall policy and notifies the gateway. Neither an application socket nor a gateway notification alone proves traffic reached a specific service.
+
+The GUI and vehicle-state traces identify **decision inputs**, not independent requesters. In the same image `libQtCarGUI.so.1.0.0` (SHA-256 `8188ea8f6f2b580cb10ecae1848531269f23bddabf6f3f66a59983f24edc6644`) contains a conditional `AccessPopup::accessCodeEntered()` write to `GUI_secethUIUnlockRequest`; `sbin/seceth` checks that data value in one branch while evaluating a request. The exact GUI conditions and any direct GUI-to-socket call are unresolved.
+
+Separately `libQtCarVAPI.so.1.0.0` (SHA-256 `7cd3d66ed051afe82b15d16d5f66855d25869dfacf869d4631f591599114a75a`) registers a `ModelS_DI_torque2_Message` handler. A gateway-message processing path dispatches to this handler, which can set `VAPI_shiftState`; the local parked-state helper reads that value for a `seceth` condition. The actual physical bus source and gateway forwarding route were not proven. An input influencing a check does not by itself create the separate request, demonstrate that a CAN frame can unlock Ethernet, or identify Loki's mechanism.
+
+### Separate Model Y gateway reference
+
 The Model Y reference gateway contains a network message dispatcher and table of handler references. Some entries were correlated with names present in the **separately built MCU diagnostic helper**. Several such names sound like reboot, sleep, shell or power actions, but the bounded gateway instruction sequences did not establish that the names accurately describe live effects. In particular, the reviewed spans did not prove a usable shell, a sleep-delay control, physical power switching, or a complete recovery sequence.
 
 Some entries have handler pointers while others are null. A populated table entry does not prove that an arbitrary input passes the dispatcher, policy, state and other checks. The relationship between gateway code, physical vehicle state, network reachability and effective permissions remains unresolved for the actual target vehicle.
