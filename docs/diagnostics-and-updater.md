@@ -53,6 +53,8 @@ Some entries have handler pointers while others are null. A populated table entr
 
 The companion CAN-ingress review found **no established CAN identifier feeding the examined network diagnostic handler set** in this reference image. One historical candidate had an ordinary receive descriptor on the Vehicle bus but no descriptor-selected receive callback; the other reviewed bus mappings did not identify it as that command path. That is a bounded observation, not proof that the frame is globally ignored or that no indirect path could exist.
 
+The retained gateway-reference archive contains four distinct `gtw3` image variants associated with the separately sourced 2026.26.6.5 reference. The `141` variant is the Model Y-associated image described above; none has been verified as the gateway paired with the examined legacy Intel MCU2 2026.26.6.1 image. A bounded local filename and archive inventory did not identify a confirmed matching legacy gateway image; it does not rule out embedded or undiscovered artifacts. In particular, the Model Y CAN study examined a different network-dispatch table, not the gateway notification used by the MCU2 `seceth` script. Its negative result therefore does not establish whether physical CAN can indirectly affect `seceth` on MCU2.
+
 ## Autopilot configuration and CAN reachability
 
 Separately, the retained HW3 `2024.27.25` Autopilot reference contains a group identified as `HttpDevControl`. The reviewed CAN receiver consumes data from that group, and a different bridge/replication path has a group writer. The analysis did **not** recover a CAN-accessible setter for the specific field examined.
