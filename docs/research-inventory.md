@@ -28,7 +28,7 @@ Related public research includes the [APE eligibility investigation](https://git
 
 **Reference:** Intel MCU2 2026.26.6.1, offline static analysis. The image contains a supervised `mounterd` service with device-event monitoring, block metadata probing and filesystem-specific checks on selected paths. Other configured USB-related consumers include a microphone-control process, input handling and services that use files after a mount.
 
-**Boundary:** These observations describe potential consumer surfaces and configured privileges, not proof that a device reaches a particular consumer or that a vulnerability is exploitable. In a separate original-kernel virtual-machine experiment, storage enumeration and a SCSI target were observed; a block node, successful mount and USB-specific delivery to the Tesla userspace consumers were not established.
+**Boundary and correction:** These static observations alone do not prove exploitability or effective live privileges. In a separate original-kernel virtual-machine experiment, later traces established a virtual USB-backed block disk and reads by `udevd`, Tesla `mounterd` and a filesystem-check child. An earlier version of this inventory incorrectly reported that the block disk and userspace reads were unestablished; that was true only of earlier runs. A successful mount, IPC destination, app launch and physical-vehicle behavior remain unproven. See the [lab summary](usb-and-firmware.md#isolated-x86-64-usb-lab).
 
 ## Firmware update and map verification
 

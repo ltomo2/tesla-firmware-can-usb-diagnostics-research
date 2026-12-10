@@ -16,7 +16,9 @@ Research data: [2026 Linux CVE announcement screening CSVs](evidence/linux-cve-2
 | --- | --- | --- |
 | [VCLEFT, update state and diagnostic Ethernet](#vcleft-update-state-and-diagnostic-ethernet) | Community CAN and diagnostic definitions; public Loki material | Signal triggers, recovery relationship and port equivalence remain unknown. |
 | [MCU2 USB and diagnostics](#mcu2-usb-and-diagnostics) | Offline static review of an Intel MCU2 firmware image | A normal update path was traced; no aftermarket initial-access mechanism was identified. |
+| [Isolated x86-64 USB lab](docs/usb-and-firmware.md#isolated-x86-64-usb-lab) | Original-kernel virtual boot and separate instrumented source-drift builds | Virtual USB reached selected Tesla userspace consumers; no successful mount, exploit or product attribution was demonstrated. |
 | [OdinMode and CoilShift](#odinmode-and-coilshift) | Public vendor descriptions, CoilShift extension sources and MCU2 USB consumers | No authentic OdinMode USB descriptors, product-to-service trace or CoilShift bootstrap implementation was available. |
+| [X170 and X179 CAN paths](docs/usb-and-firmware.md#tracing-the-can-paths-in-model-y-sop5-and-sop6) | Tesla SOP5/SOP6 wiring, Loki material and controller teardown references | SOP6 RHD shows a direct VCLEFT splice; VCRIGHT's internal topology and filtering remain unverified. |
 | [Gateway and CAN diagnostics](#gateway-and-can-diagnostics) | Static review of one Model Y gateway reference; community signal catalogs | Findings are image-specific and do not establish a general diagnostic command path. |
 | [Autopilot, maps and user interface](#autopilot-maps-and-user-interface) | Comparative ICE GUI and publicly available APE/CAN research | Earlier hardware and separate observations do not establish current HW4 acceptance or rejection logic. |
 
@@ -48,7 +50,7 @@ The [2026.26.6.5 ODJ definitions](https://github.com/talas9/tesla_odj/tree/main/
 
 ## MCU2 USB and diagnostics
 
-Offline static analysis examined Intel MCU2 `2026.26.6.1`, image SHA-256 `26a3050de74a13490b038cbce1d89d459aa231c46195c8eca883131c8bc28600`. The image itself and its contents are not distributed here. No target firmware executable or vehicle was run or contacted during the described analysis.
+Offline static analysis examined Intel MCU2 `2026.26.6.1`, image SHA-256 `26a3050de74a13490b038cbce1d89d459aa231c46195c8eca883131c8bc28600`. The image itself and its contents are not distributed here. The static work did not contact a vehicle; a separate isolated [virtual-machine experiment](docs/usb-and-firmware.md#isolated-x86-64-usb-lab) executed components from the examined image.
 
 - The traced USB mount notification updates firmware availability and UI state. A recovered UI path issues a separate start request from an **Install USB Software Update** button; this is not proof that no indirect or alternative caller exists.
 - The configured `create_usb_job` route passes through a local proxy to Tesla's firmware API. The remote backend's acceptance policy and any product-specific transaction remain unobserved.
@@ -56,6 +58,8 @@ Offline static analysis examined Intel MCU2 `2026.26.6.1`, image SHA-256 `26a305
 - USB media handling, filesystem/mount handling, update-media serving and a USB microphone consumer are present in the investigated image. Their existence does not prove a vulnerability or connect a particular aftermarket device to one of those services.
 
 The image's kernel was identified as `5.4.302-PLK`. A version string alone does not establish whether any particular upstream fix was backported. The microphone consumer's real device responses, effective runtime privilege and parser behavior require further evidence.
+
+In a separate offline QEMU experiment using the original kernel and firmware root, an emulated read-only USB storage device became a block disk, and tracing recorded reads by `udevd`, Tesla `mounterd` and a filesystem-check child. This establishes a virtual guest's userspace access to that disk; a successful mount, application launch, vulnerability, aftermarket-product mechanism or physical-vehicle behavior was not demonstrated. [Lab details](docs/usb-and-firmware.md#isolated-x86-64-usb-lab)
 
 ## OdinMode and CoilShift
 

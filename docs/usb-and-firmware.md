@@ -1,6 +1,6 @@
 # MCU2 USB handling, Tesla ODIN and update evidence
 
-This note records a bounded, offline static investigation into USB handling in a Tesla Intel MCU2 infotainment image. It describes **Tesla's installed components**, not a demonstrated OdinMode or CoilShift installation mechanism. Tesla ODIN, the aftermarket OdinMode product and CoilShift are separate entities.
+This note records bounded, offline static and isolated virtual-machine investigations into USB handling in a Tesla Intel MCU2 infotainment image. It describes **Tesla's installed components**, not a demonstrated OdinMode or CoilShift installation mechanism. Tesla ODIN, the aftermarket OdinMode product and CoilShift are separate entities.
 
 ## Artifact and method
 
@@ -86,6 +86,14 @@ Other identified consumers include filesystem metadata and a configured USB micr
 
 The public Tesla [Linux source release](https://github.com/teslamotors/linux) is useful context when a source tree and configuration can be matched. A Linux version, an unrelated Tesla kernel configuration or the presence of a driver alone does not establish the behavior of a different hardware generation or a USB accessory's advertised interface.
 
+## Isolated x86-64 USB lab
+
+**Original-kernel observation:** An offline QEMU x86-64 virtual machine booted the examined MCU2 `2026.26.6.1` image's original `5.4.302-PLK` kernel with its dm-verity-verified firmware root. In a later virtual storage run, a read-only emulated USB disk progressed through the storage driver to a block disk. Diagnostic tracing attributed reads of that disk to original `udevd` workers, Tesla `mounterd`, and an `fsck.vfat` child. A follow-up trace recorded the child process starting and `mounterd` entering connection and mount system calls.
+
+These are observations in an incomplete emulated environment, not on a physical vehicle. Diagnostic boot arguments were used to collect the traces; missing hardware and services caused unrelated errors. The traces do not identify the notification mechanism or connection destination, and lack the arguments and return values needed to prove a successful mount. They do not demonstrate an application launch, vulnerability, aftermarket-product mechanism or behavior on a different MCU. No firmware files, raw vehicle captures or personal data are included in this repository.
+
+**Separate instrumented rebuilds:** Two x86-64 builds based on Tesla's public [`amd-5.4` source](https://github.com/teslamotors/linux/tree/a3b2ab966b1c8dc105c49d3fb41950c023c0c844) at version `5.4.265` booted a separate minimal BusyBox lab environment in QEMU. These builds have source, configuration and toolchain differences from the examined vendor `5.4.302-PLK` kernel. Their attempts to boot the embedded vendor init failed; they did not reach Tesla userspace. The laboratory boots are therefore not faithful rebuilds of the original kernel and do not independently prove a vulnerability.
+
 ## Product attribution and open questions
 
 The reviewed [OdinMode product information](https://odinmode.com/) describes an aftermarket USB product but did not supply an authentic descriptor set or identify a receiving Tesla service. CoilShift's [public extension repository](https://github.com/ivan-prodanov/coilshift-repo) describes extension packaging and related integration; it did not establish the private engine's first privileged launch path.
@@ -118,7 +126,7 @@ The SOP6 [diagnostics diagram](https://service.tesla.com/docs/ModelY/ElectricalR
 
 #### Tracing the CAN paths in Model Y SOP5 and SOP6
 
-The Tesla Model Y SOP5 [vehicle CAN](https://service.tesla.com/docs/ModelY/ElectricalReference/prog-201/diagram/2023.4_ModelY-SOP5.pdf#page=9), [chassis CAN](https://service.tesla.com/docs/ModelY/ElectricalReference/prog-201/diagram/2023.4_ModelY-SOP5.pdf#page=7) and [diagnostic](https://service.tesla.com/docs/ModelY/ElectricalReference/prog-201/diagram/2023.4_ModelY-SOP5.pdf#page=12) diagrams show the MCU and X179 connections entering different ports on the right body controller. In the right-hand-drive example, the X170A chassis connection traverses a left-body-controller passthrough and reaches the right body controller; the X179 chassis connection reaches a separate right-body-controller connection. Similarly, their vehicle-CAN connections reach distinct right-body-controller connections. The comparable [SOP6 chassis](https://service.tesla.com/docs/ModelY/ElectricalReference/prog-202/diagram/2023.2_ModelY-SOP6.pdf#page=7), [vehicle](https://service.tesla.com/docs/ModelY/ElectricalReference/prog-202/diagram/2023.2_ModelY-SOP6.pdf#page=9), and [diagnostic](https://service.tesla.com/docs/ModelY/ElectricalReference/prog-202/diagram/2023.2_ModelY-SOP6.pdf#page=12) sheets show corresponding routes.
+The Tesla Model Y [SOP5 interactive wiring diagrams](https://service.tesla.com/docs/ModelY/ElectricalReference/prog-201/interactive/html/index.html) show the MCU and X179 vehicle-CAN connections entering different ports on the right body controller. In the right-hand-drive example, the X170A chassis connection traverses a left-body-controller passthrough and reaches the right body controller; the X179 chassis connection reaches a separate right-body-controller connection. The [SOP6 RHD vehicle-CAN drawing](https://service.tesla.com/docs/ModelY/ElectricalReference/prog-202/interactive/html/index.html?page=8) differs: X170A also shares an external splice with VCLEFT, as detailed below.
 
 The external diagrams do not establish the internal electrical relationship between those right-body-controller connections. Common CAN labels and a passthrough through the left controller do not establish uninterrupted electrical continuity through the right controller, nor prove an active gateway or filter. Whether the two locations share one electrical segment remains unresolved; a suitable non-invasive comparison or authoritative internal topology would be needed. No vehicle testing was performed, and the result must be scoped to a verified vehicle build and steering configuration.
 
