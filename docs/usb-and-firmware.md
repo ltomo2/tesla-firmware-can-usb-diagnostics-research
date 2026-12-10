@@ -1,0 +1,97 @@
+# MCU2 USB handling, Tesla ODIN and update evidence
+
+This note records a bounded, offline static investigation into USB handling in a Tesla Intel MCU2 infotainment image. It describes **Tesla's installed components**, not a demonstrated OdinMode or CoilShift installation mechanism. Tesla ODIN, the aftermarket OdinMode product and CoilShift are separate entities.
+
+## Artifact and method
+
+| Item | Identity |
+| --- | --- |
+| Firmware | Intel MCU2 `2026.26.6.1.mcu2` |
+| Firmware SHA-256 | `26a3050de74a13490b038cbce1d89d459aa231c46195c8eca883131c8bc28600` |
+| Kernel identification | `5.4.302-PLK` in the examined image |
+| Technique | Read-only inspection of extracted image files, retained symbols, configuration, x86-64 disassembly and references; selected files were compared by hash to members from the original image. |
+
+All paths below are **paths inside that image**, not files supplied in this repository. Address values are ELF link-time virtual addresses in the identified binary, not live addresses or source-code line numbers. These results do not establish runtime behavior on a vehicle, blanket behavior for all update packages, or equivalence to MCU3/Ryzen or another firmware version. Firmware, private data and proprietary binaries are not included here.
+
+## USB update media: mount is not installation
+
+The recovered path distinguishes media classification and availability from starting an update:
+
+```text
+Mounted filesystem
+  -> mounterd classifies update content
+  -> update location and local file-server handling
+  -> availability notification to firmware-install UI
+  -> separately initiated update-start request
+  -> firmware job request and package-specific verification
+```
+
+The arrows summarise static call/configuration evidence and do not represent a recorded live transaction. The backend implementation, full USB-job-to-package transformation and actual job acceptance were unavailable.
+
+### Media classification and the local file server
+
+The stripped `/usr/bin/mounterd` binary has separate handling for several media categories. An analysed classifier at `0x3941c` examines mounted entries and distinguishes map- and firmware-update cases. A later update-mount path selects `/mnt/update` and calls `mount()` with flags corresponding to read-only, `nosuid`, `nodev` and `noexec`. These properties describe that recovered path; they do not establish that every mounted device uses the same policy or that a parser cannot process malformed input.
+
+The service-control branch checks the existence of `/mnt/update` and selects an action for the installed `usbupdate-server`. The directory-existence check is not independent proof of a valid mounted package. The server's installed configuration serves update content locally; serving a resource is not evidence that a browser loads it or that code executes.
+
+Evidence anchors:
+
+| Image artifact | Anchor | What it supports |
+| --- | --- | --- |
+| `usr/bin/mounterd` | classifier `0x3941c`; update mount state `0x7bca0`; mount call `0x37a9f` | Classification and mount handling, not package acceptance. |
+| `usr/bin/mounterd` | service-control branch around `0x7a9a5`; fixed `usbupdate-server` helper `0x7d5d2` | A local service-management path, subject to its conditions. |
+| `etc/sv/usbupdate-server/` | installed service and startup configuration | How the image configures the service, not proof it was running. |
+
+### The separate start request and verification
+
+In `usr/tesla/UI/lib/libQtCarGUI.so.1.0.0`, `AboutControlsPanel::setupControls()` constructs an **Install USB Software Update** button. `AboutControlsPanel::usbFWButtonReleased()` invokes the asynchronous start-update interface. The reviewed UI gates the button's visibility through Service Mode Plus. The handler implementation does not itself establish that every possible caller was authorised or that a human necessarily pressed the button.
+
+In `usr/tesla/UI/bin/QtCarFirmwareInstall`, `FirmwareInstallImpl::startUSBFWUpdate()` reaches `USBFirmwareManager::startUpdate()` and its job-request code. In the recovered configuration, the logical firmware hostname resolves to loopback and the local `opt/hermes/hermes_proxy` rewrites and forwards the request to a configured HTTPS firmware API. Configuration and call tracing establish the intended route, not successful transport, authentication, backend acceptance or actual installation.
+
+The inspected Go updater contains a primary-firmware signature check using built-in OTA public keys. Its fused-device policy requires the production-key verification path. Some secondary or cache paths use different policies; no universal conclusion about every update type follows.
+
+| Image artifact | Analysis anchor |
+| --- | --- |
+| `usr/tesla/UI/lib/libQtCarGUI.so.1.0.0` | `AboutControlsPanel::setupControls()` at `0x2d128c0`; `usbFWButtonReleased()` at `0x2d09140`. |
+| `usr/tesla/UI/bin/QtCarFirmwareInstall` | `FirmwareInstallImpl::startUSBFWUpdate()` at `0x2130e0`; `USBFirmwareManager::startUpdate()` at `0x2273d0`. |
+| `usr/tesla/UI/lib/libQtCarUtils.so.1.0.0` | `NetUtils::makeFirmwareUrl()` at `0x4c5870`. |
+| `etc/hosts`, `opt/hermes/hermes_proxy`, `etc/RunHermes.vars`, `etc/hermes-urls.vars` | Inspected resolution, local routing and upstream configuration; backend policy is unavailable. |
+
+The reviewed start handler did not itself demonstrate a Service Mode Plus check; other surrounding process, service and network controls remain relevant. Static inspection alone does not establish unauthorised reachability, an authorisation flaw or a bypass.
+
+## Tesla's installed ODIN and its USB-listing task
+
+The image includes Tesla's diagnostic ODIN engine and an installed diagnostic bundle. Its service launcher, `etc/sv/odin-engine/run`, checks for the existing bundle and starts an installed engine entry point. The reviewed launcher does not contain a dependency on a USB mount. This is an installed diagnostic service startup path, not an aftermarket installer trace.
+
+Two image members provide an especially relevant example:
+
+| Firmware member | Observed content |
+| --- | --- |
+| `opt/odin/odin_bundle/odin_bundle/networks/Common/tasks/TEST-BASH_ICE_X_LSUSB.py` | A task titled `USB Devices List`, with Model S/X metadata, names configured local and remote diagnostic principals and references the subnetwork below. |
+| `opt/odin/odin_bundle/odin_bundle/networks/Common/lib/ICE_INFO_LSUSB.py` | A diagnostic graph contains an action running the installed `/usr/bin/lsusb` and processes its output. |
+
+These are static task definitions. They establish neither that USB insertion invokes the task nor that an attached device may request it. Named principals are metadata, not proof of how effective authentication or authorisation operates in a running vehicle. The task title or description also should not be treated as evidence that its graph performs every operation its wording might imply.
+
+Tesla's public [Service Mode release notes](https://service.tesla.com/docs/Public/ServiceMode/release-notes.html) use the ODIN name in Tesla's diagnostic context. That naming does not establish a connection to the independent OdinMode product.
+
+## Other USB content consumers
+
+The image contains ordinary USB media handling. In `usr/tesla/UI/lib/libQtCarGUI.so.1.0.0`, `MediaV2::MediaImageCache::loadImage` recognises `usb://` image resources, and `USBViewController::onFetchImage` constructs a media-image request. The same cache references a temporary album-art filename. The installed media library contains artwork retrieval and indexing symbols. These observations support a media-artwork explanation; they do not establish the exact input, insertion-triggered execution, a vulnerable decoder or an aftermarket bootstrap.
+
+Other identified consumers include filesystem metadata and a configured USB microphone helper. Imports and service-policy files are useful for identifying future review targets, but are not evidence of parser memory safety, effective live process privileges or an actual device transaction.
+
+The public Tesla [Linux source release](https://github.com/teslamotors/linux) is useful context when a source tree and configuration can be matched. A Linux version, an unrelated Tesla kernel configuration or the presence of a driver alone does not establish the behavior of a different hardware generation or a USB accessory's advertised interface.
+
+## Product attribution and open questions
+
+The reviewed [OdinMode product information](https://odinmode.com/) describes an aftermarket USB product but did not supply an authentic descriptor set or identify a receiving Tesla service. CoilShift's [public extension repository](https://github.com/ivan-prodanov/coilshift-repo) describes extension packaging and related integration; it did not establish the private engine's first privileged launch path.
+
+The research has **not established**:
+
+1. The USB interfaces, protocol or payload used by a particular OdinMode device revision.
+2. A path from that device to the installed Tesla ODIN task, USB update service or any other identified receiver.
+3. Automatic installation from insertion, an unsigned primary update, arbitrary code execution, persistence or a vulnerability.
+4. The CoilShift core engine's bootstrap or a shared implementation with OdinMode.
+5. Equivalence of these findings with MCU3/Ryzen, other versions, or recovery mode.
+
+Authentic device descriptors or implementation evidence could identify interfaces. A device-to-host trace or authoritative specification would additionally be needed to connect those interfaces to a Tesla-side consumer. Neither kind of artifact is included here.
