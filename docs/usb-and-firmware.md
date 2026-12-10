@@ -86,6 +86,14 @@ The public Tesla [Linux source release](https://github.com/teslamotors/linux) is
 
 The reviewed [OdinMode product information](https://odinmode.com/) describes an aftermarket USB product but did not supply an authentic descriptor set or identify a receiving Tesla service. CoilShift's [public extension repository](https://github.com/ivan-prodanov/coilshift-repo) describes extension packaging and related integration; it did not establish the private engine's first privileged launch path.
 
+## Reported China-market USB security fix
+
+Tesla's China [Model 3](https://www.tesla.cn/ownersmanual/model3/zh_cn/index.html) and [Model Y](https://www.tesla.cn/ownersmanual/modely/zh_cn/index.html) owner manuals are labelled software version `2026.26.300.12`. This establishes a version label in those manuals, not the contents of the corresponding release notes or deployment on every vehicle.
+
+A [third-party news report](https://inf.news/en/digital/fda08c72a471a99d7376391c21b6ac7a.html) attributes to that version a fix for unauthorized command execution involving a specially crafted USB drive. The original Tesla release note and a technical advisory were not independently verified; a [release-note aggregator](https://www.notateslaapp.com/software-updates/version/2026.26.300.12/release-notes/) lists general security improvements without that USB-specific detail. Treat the specific issue as a reported lead, not independently confirmed technical evidence.
+
+If the report is accurate, it makes the broader hypothesis that a USB input could reach a vulnerable consumer worth continued investigation. It does not identify the affected component, privilege, required conditions, products or affected versions. In particular it does not establish that the inspected Intel MCU2 `2026.26.6.1` is affected, that the normal signed-update path was bypassed, or that OdinMode, CoilShift, ODIN, CAN or MCU recovery is involved. The relevant version-matched fixed and pre-fix artifacts and an authoritative technical description were not available for comparison.
+
 The research has **not established**:
 
 1. The USB interfaces, protocol or payload used by a particular OdinMode device revision.
