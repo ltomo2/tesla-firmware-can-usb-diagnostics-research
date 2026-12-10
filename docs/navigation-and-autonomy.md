@@ -19,6 +19,12 @@ The lookup trigger, update interval, restart and persistence behaviour, receiver
 
 The independently published [APE research project](https://github.com/talas9/tesla-ape-research) describes related maps-support paths and diagnostic observations. Its warnings and reference binary analysis do not identify the current HW4 rejection predicate. An older source binary, a newer signal catalogue and a reported vehicle result must not be combined into an unstated version match.
 
+### What an X170 inline accessory might affect
+
+A two-sided device on an MCU-facing CAN branch could, in principle, alter the information that reaches that endpoint. Relevant categories to investigate include vehicle feature configuration, geography or map eligibility, and driver-assistance status. These are hypotheses about possible roles, not identified modifications made by OdinMode. We have no authenticated capture of its X170 traffic or matching receiver-side validation, and a change shown in the UI is not proof of a changed entitlement, accepted request, or working driving function.
+
+Names such as “Advanced EAP” can describe different things. For example, an unrelated [community project's description](https://github.com/06066060606060/Advanced-eap-eu-unlock) uses that name for turn-signal automation during a vehicle-requested lane change and separately states that one traffic-light feature requires an existing subscription. This is the project's claim, not proof that it obtains an EAP entitlement or that OdinMode uses the same technique. The exact requested feature, initial entitlement, vehicle firmware, and actual downstream behaviour need to be established separately.
+
 ## Auto Shift and broadcast overlays
 
 **Reference:** retained 2024.27.25 HW3 Autopilot binaries, plus offline inspection and host-level tests of an accessory source snapshot. The inspected accessory transforms and retransmits selected broadcast frames; it is not thereby shown to persistently change the gateway's underlying configuration.
