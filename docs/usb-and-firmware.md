@@ -57,6 +57,8 @@ The inspected Go updater contains a primary-firmware signature check using built
 | `usr/tesla/UI/lib/libQtCarUtils.so.1.0.0` | `NetUtils::makeFirmwareUrl()` at `0x4c5870`. |
 | `etc/hosts`, `opt/hermes/hermes_proxy`, `etc/RunHermes.vars`, `etc/hermes-urls.vars` | Inspected resolution, local routing and upstream configuration; backend policy is unavailable. |
 
+**Address comparison:** these addresses refer to functions in `QtCarFirmwareInstall`. The similarly named `FirmwareInstall::startUSBFWUpdate` and `USBUpdateManager::startUpdate(bool)` in the separate GUI library are different functions in a different binary. Their addresses cannot be substituted for, or used to disprove, the installer binary's symbol addresses.
+
 The reviewed start handler did not itself demonstrate a Service Mode Plus check; other surrounding process, service and network controls remain relevant. Static inspection alone does not establish unauthorised reachability, an authorisation flaw or a bypass.
 
 ## Tesla's installed ODIN and its USB-listing task

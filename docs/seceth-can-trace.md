@@ -63,6 +63,8 @@ The script consults that GUI value within one branch **while evaluating an alrea
 
 In `usr/tesla/UI/lib/libQtCarVAPI.so.1.0.0`, `ModelSVehicleLink::initialize()` registers the `ModelS_DI_torque2_Message` handler through `UdpVehicleLink`. The reference binary's Ethernet gateway-message dispatch locates registered handlers. The identified handler's `processMessage` at `0x91e0f0` conditionally updates `VAPI_shiftState`; the update call is at `0x91e149` and its data-value relocation is `0x9c79d0`.
 
+**Handler attribution correction:** the nearby initialization using identifier `0x20e` resolves to the `ModelS_Sunroof_Message` vtable, not the `ModelS_DI_torque2_Message` vtable. The torque2 handler is the next registration, using Ethernet-side identifier `4`. These are static handler identifiers, not proof of a physical CAN route. A proposed association of `0x20e` with torque2 is unsupported by this binary.
+
 The image's `usr/local/bin/car-is-parked` reads `VAPI_shiftState` through `lv`, and `sbin/seceth` consults that helper in one branch when evaluating a request. This supports a chain from a **gateway-message receiver to a vehicle-state value used in a decision**. It does not identify the physical source bus, establish CAN gateway forwarding or prove that anyone can cause a separate request. A value used as a condition and a request sent to the socket are different steps.
 
 ## Cross-bus descriptor comparison
